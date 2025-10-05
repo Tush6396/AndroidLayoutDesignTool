@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Layout Designer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --sidebar: #2b2d42;
+            --canvas: #f8f9fa;
+            --properties: #ffffff;
+            --tool-bg: #3a86ff;
+            --tool-hover: #2667cc;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            display: flex;
+            flex-direction: column;
+            overflow: auto;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 0.8rem 2rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+        }
+
+        .nav-links li a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-links li a i {
+            font-size: 1.1rem;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow:hidden;
+            height: calc(100% - 60px); /* Adjust height based on navbar */
+        }
+
+        .panel {
+            padding: 1.5rem;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+
+        .left {
+            background-color: var(--sidebar);
+            color: white;
+            flex-shrink: 0;
+            min-width: 300px;
+            width: 300px;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .center {
+            background-color: var(--canvas);
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .right {
+            background-color: var(--properties);
+            min-width: 300px;
+            flex-shrink: 0;
+            width: 300px;
+            border-left: 1px solid #e0e0e0;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .center .panel-header {
+            border-bottom-color: #e0e0e0;
+        }
+
+        .panel-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-header h2 i {
+            font-size: 1.2rem;
+        }
+
+        .tools-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .tool {
+            background-color: var(--tool-bg);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: grab;
+            text-align: center;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+            border: none;
+            font-weight: 500;
+        }
+
+        .tool i {
+            font-size: 1.5rem;
+        }
+
+        .tool:hover {
+            background-color: var(--tool-hover);
+            transform: translateY(-2px);
+        }
+
+        .tool:active {
+            transform: translateY(0);
+        }
+
+        #canvas {
+            flex: 1;
+            min-height: 500px;
+            border: 2px dashed #ccc;
+            background-color: white;
+            padding: 2rem;
+            margin-top: 1rem;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+            overflow: auto;
+            transition: var(--transition);
+        }
+
+        #canvas.highlight {
+            border-color: var(--accent);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .element {
+            margin: 1rem 0;
+            padding: 1rem;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: move;
+            position: relative;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .element:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .element.selected {
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .element-actions {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .element-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .remove-btn {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .clone-btn {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .element-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .element-btn i {
+            font-size: 0.8rem;
+        }
+
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            z-index: 1000;
+            width: 80%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .popup-header h3 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: var(--transition);
+        }
+
+        .close-btn:hover {
+            color: var(--warning);
+        }
+
+        pre {
+            background-color: #f5f5f5;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 1.5rem;
+        }
+
+        .code-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .style-editor {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .style-editor h3 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .element-list {
+            margin-top: 1.5rem;
+        }
+
+        .element-item {
+            padding: 0.8rem 1rem;
+            background-color: white;
+            border-radius: 6px;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .element-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .element-item.active {
+            border-left: 4px solid var(--primary);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .element-icon {
+            width: 30px;
+            height: 30px;
+            background-color: rgba(67, 97, 238, 0.1);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .element-info {
+            flex: 1;
+        }
+
+        .element-info h4 {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .element-info p {
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, var(--dark), #343a40);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+            gap: 2rem;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 200px;
+            text-align: left;
+        }
+
+        .footer-section h3 {
+            color: white;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 40px;
+            height: 2px;
+            background-color: var(--accent);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a {
+            color: #ddd;
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+            transform: translateX(5px);
+        }
+
+        .footer-links a i {
+            font-size: 0.8rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            color: white;
+            text-decoration: none;
+        }
+
+        .social-link:hover {
+            background-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .left, .right {
+                width: 100%;
+                min-width: auto;
+            }
+            
+            .left {
+                order: 1;
+            }
+            
+            .center {
+                order: 2;
+            }
+            
+            .right {
+                order: 3;
+            }
+        }
+
+        /* Animation for drag and drop */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        .left::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .left::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .left::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-layout"></i>
+            <span>HTML Layout Designer</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#"><i class="fas fa-file"></i> File</a></li>
+            <li><a href="#"><i class="fas fa-plus-circle"></i> Insert</a></li>
+            <li><a href="#"><i class="fas fa-eye"></i> View</a></li>
+            <li><a href="#"><i class="fas fa-question-circle"></i> Help</a></li>
+        </ul>
+    </nav>
+
+    <div class="main-container">
+        <div class="panel left">
+            <div class="panel-header">
+                <h2><i class="fas fa-tools"></i> UI Components</h2>
+            </div>
+            <div class="tools-container">
+                <div class="tool" draggable="true" data-type="Text">
+                    <i class="fas fa-font"></i>
+                    <span>Text</span>
+                </div>
+                <div class="tool" draggable="true" data-type="Button">
+                    <i class="fas fa-square"></i>
+                    <span>Button</span>
+                </div>
+                <div class="tool" draggable="true" data-type="Input">
+                    <i class="fas fa-edit"></i>
+                    <span>Input</span>
+                </div>
+                <div class="tool" draggable="true" data-type="Image">
+                    <i class="fas fa-image"></i>
+                    <span>Image</span>
+                </div>
+                <div class="tool" draggable="true" data-type="Checkbox">
+                    <i class="fas fa-check-square"></i>
+                    <span>Checkbox</span>
+                </div>
+                <div class="tool" draggable="true" data-type="Radio">
+                    <i class="fas fa-dot-circle"></i>
+                    <span>Radio</span>
+                </div>
+                <div class="tool" draggable="true" data-type="Dropdown">
+                    <i class="fas fa-caret-square-down"></i>
+                    <span>Dropdown</span>
+                </div>
+                <div class="tool" draggable="true" data-type="Textarea">
+                    <i class="fas fa-align-left"></i>
+                    <span>Textarea</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel center">
+            <div class="panel-header">
+                <h2><i class="fas fa-paint-brush"></i> Design Canvas</h2>
+                <div>
+                    <button class="btn btn-outline" onclick="clearCanvas()">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+            </div>
+            <div id="canvas"></div>
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <button class="btn btn-primary" onclick="generateHTML()">
+                    <i class="fas fa-code"></i> Generate HTML
+                </button>
+            </div>
+        </div>
+
+        <div class="panel right">
+            <div class="panel-header">
+                <h2><i class="fas fa-list"></i> Elements</h2>
+            </div>
+            <div class="element-list" id="elementList"></div>
+
+            <div id="styleEditor" class="style-editor" style="display:none;">
+                <h3><i class="fas fa-sliders-h"></i> Properties</h3>
+                <div class="form-group">
+                    <label for="editText">Text Content</label>
+                    <input type="text" id="editText" class="form-control">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="textColor">Text Color</label>
+                        <input type="color" id="textColor" class="form-control" style="height: 40px; padding: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="fontSize">Font Size (px)</label>
+                        <input type="number" id="fontSize" class="form-control" min="8" max="72">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bgColor">Background Color</label>
+                    <input type="color" id="bgColor" class="form-control" style="height: 40px; padding: 5px;">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="padding">Padding (px)</label>
+                        <input type="number" id="padding" class="form-control" min="0" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="margin">Margin (px)</label>
+                        <input type="number" id="margin" class="form-control" min="0" max="50">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="borderRadius">Border Radius (px)</label>
+                    <input type="number" id="borderRadius" class="form-control" min="0" max="50">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="popup" class="popup">
+        <div class="popup-header">
+            <h3><i class="fas fa-code"></i> Generated HTML</h3>
+            <button class="close-btn" onclick="closePopup()">&times;</button>
+        </div>
+        <pre id="htmlCode"></pre>
+        <div class="code-actions">
+            <button class="btn btn-outline" onclick="copyCode()">
+                <i class="fas fa-copy"></i> Copy
+            </button>
+            <button class="btn btn-primary" onclick="closePopup()">
+                <i class="fas fa-check"></i> Done
+            </button>
+        </div>
+    </div>
+   
+    <input type="file" id="imageUpload" accept="image/*" style="display: none;" />
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About</h3>
+                <p>A modern visual HTML layout designer that helps you create beautiful interfaces with ease.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Home</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Documentation</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Examples</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Support</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fas fa-envelope"></i> contact@htmldesigner.com</a></li>
+                    <li><a href="#"><i class="fas fa-phone"></i> +1 (555) 123-4567</a></li>
+                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> San Francisco, CA</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Follow Us</h3>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            &copy; 2023 HTML Layout Designer. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        const tools = document.querySelectorAll('.tool');
+        const canvas = document.getElementById('canvas');
+        const elementList = document.getElementById('elementList');
+        const styleEditor = document.getElementById('styleEditor');
+        const imageUpload = document.getElementById('imageUpload');
+        let selectedElements = [];
+        let activeElement = null;
+
+        // Highlight canvas when dragging over
+        canvas.addEventListener('dragover', e => {
+            e.preventDefault();
+            canvas.classList.add('highlight');
+        });
+
+        canvas.addEventListener('dragleave', () => {
+            canvas.classList.remove('highlight');
+        });
+
+        // Initialize drag and drop
+        tools.forEach(tool => {
+            tool.addEventListener('dragstart', e => {
+                e.dataTransfer.setData("text/plain", tool.dataset.type);
+                tool.classList.add('pulse');
+            });
+            
+            tool.addEventListener('dragend', () => {
+                tool.classList.remove('pulse');
+                canvas.classList.remove('highlight');
+            });
+        });
+
+        canvas.addEventListener('drop', e => {
+            e.preventDefault();
+            const type = e.dataTransfer.getData("text/plain");
+            addToCanvas(type);
+            updateList();
+            canvas.classList.remove('highlight');
+        });
+
+        function addToCanvas(type) {
+            const el = document.createElement('div');
+            el.className = 'element';
+            el.setAttribute('data-type', type);
+            
+            // Create element actions (remove, clone)
+            const actions = document.createElement('div');
+            actions.className = 'element-actions';
+            
+            const cloneBtn = document.createElement('button');
+            cloneBtn.className = 'element-btn clone-btn';
+            cloneBtn.innerHTML = '<i class="fas fa-clone"></i>';
+            cloneBtn.onclick = (e) => {
+                e.stopPropagation();
+                const clone = el.cloneNode(true);
+                canvas.appendChild(clone);
+                refreshSelectedElements();
+                updateList();
+            };
+            
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'element-btn remove-btn';
+            removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+            removeBtn.onclick = (e) => {
+                e.stopPropagation();
+                el.remove();
+                refreshSelectedElements();
+                updateList();
+                styleEditor.style.display = 'none';
+            };
+            
+            actions.appendChild(cloneBtn);
+            actions.appendChild(removeBtn);
+            
+            let innerHTML = '';
+            switch (type) {
+                case 'Text': 
+                    innerHTML = '<p style="margin:0; color:#333; font-size:16px;">Double click to edit text</p>'; 
+                    break;
+                case 'Button': 
+                    innerHTML = '<button style="padding:8px 16px; background-color:#4361ee; color:white; border:none; border-radius:4px; cursor:pointer;">Click Me</button>'; 
+                    break;
+                case 'Input': 
+                    innerHTML = '<input type="text" style="padding:8px; border:1px solid #ddd; border-radius:4px; width:100%;" placeholder="Enter something">'; 
+                    break;
+                case 'Image': 
+                    innerHTML = '<img src="https://via.placeholder.com/200x150?text=Click+to+upload" alt="Image" style="max-width:100%; height:auto; display:block;">'; 
+                    break;
+                case 'Checkbox': 
+                    innerHTML = '<label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox"> Accept Terms</label>'; 
+                    break;
+                case 'Radio': 
+                    innerHTML = '<label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="radio" name="option"> Option 1</label>'; 
+                    break;
+                case 'Dropdown': 
+                    innerHTML = '<select style="padding:8px; border:1px solid #ddd; border-radius:4px; width:100%;"><option>Select an option</option><option>Option 1</option><option>Option 2</option></select>'; 
+                    break;
+                case 'Textarea': 
+                    innerHTML = '<textarea style="padding:8px; border:1px solid #ddd; border-radius:4px; width:100%; min-height:100px;" placeholder="Enter your text here..."></textarea>'; 
+                    break;
+            }
+
+            el.innerHTML = innerHTML;
+            el.appendChild(actions);
+            el.addEventListener('click', (e) => {
+                if (e.target === el || e.target === actions || e.target === removeBtn || e.target === cloneBtn) {
+                    selectElement(el);
+                }
+                
+                if (type === 'Image') {
+                    imageUpload.click();
+                    imageUpload.onchange = function() {
+                        const file = this.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                const img = el.querySelector('img');
+                                if (img) img.src = e.target.result;
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    };
+                }
+            });
+            
+            // Double click to edit text content directly
+            el.addEventListener('dblclick', (e) => {
+                if (type === 'Text') {
+                    const textEl = el.querySelector('p');
+                    const currentText = textEl.innerText;
+                    textEl.innerHTML = `<input type="text" value="${currentText}" style="width:100%; padding:4px; border:1px solid #ddd;">`;
+                    const input = textEl.querySelector('input');
+                    input.focus();
+                    
+                    input.addEventListener('blur', () => {
+                        textEl.innerText = input.value;
+                    });
+                    
+                    input.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            textEl.innerText = input.value;
+                        }
+                    });
+                }
+            });
+
+            canvas.appendChild(el);
+            refreshSelectedElements();
+        }
+
+        function selectElement(el) {
+            document.querySelectorAll('.element').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+            activeElement = el;
+            styleEditor.style.display = 'block';
+
+            // Update the element list selection
+            document.querySelectorAll('.element-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.id === el.id) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Update style editor with current values
+            const inner = el.querySelector('*');
+            if (inner) {
+                document.getElementById('editText').value = inner.innerText || inner.value || inner.placeholder || '';
+                document.getElementById('textColor').value = rgbToHex(getComputedStyle(inner).color);
+                document.getElementById('fontSize').value = parseInt(getComputedStyle(inner).fontSize) || 16;
+            }
+            
+            document.getElementById('bgColor').value = rgbToHex(getComputedStyle(el).backgroundColor);
+            document.getElementById('padding').value = parseInt(getComputedStyle(el).padding);
+            document.getElementById('margin').value = parseInt(getComputedStyle(el).margin);
+            document.getElementById('borderRadius').value = parseInt(getComputedStyle(el).borderRadius);
+        }
+
+        // Style editor event listeners
+        document.getElementById('editText').addEventListener('input', function() {
+            if (activeElement) {
+                const inner = activeElement.querySelector('*');
+                if (inner) {
+                    if (inner.tagName === 'INPUT' || inner.tagName === 'TEXTAREA') {
+                        inner.placeholder = this.value;
+                    } else {
+                        inner.innerText = this.value;
+                    }
+                }
+            }
+        });
+
+        document.getElementById('textColor').addEventListener('input', function() {
+            if (activeElement) {
+                const inner = activeElement.querySelector('*');
+                if (inner) inner.style.color = this.value;
+            }
+        });
+
+        document.getElementById('fontSize').addEventListener('input', function() {
+            if (activeElement) {
+                const inner = activeElement.querySelector('*');
+                if (inner) inner.style.fontSize = this.value + 'px';
+            }
+        });
+
+        document.getElementById('bgColor').addEventListener('input', function() {
+            if (activeElement) activeElement.style.backgroundColor = this.value;
+        });
+
+        document.getElementById('padding').addEventListener('input', function() {
+            if (activeElement) activeElement.style.padding = this.value + 'px';
+        });
+
+        document.getElementById('margin').addEventListener('input', function() {
+            if (activeElement) activeElement.style.margin = this.value + 'px';
+        });
+
+        document.getElementById('borderRadius').addEventListener('input', function() {
+            if (activeElement) activeElement.style.borderRadius = this.value + 'px';
+        });
+
+        function refreshSelectedElements() {
+            selectedElements = Array.from(canvas.children).map((el, i) => {
+                el.id = 'element-' + i;
+                return {
+                    id: el.id,
+                    type: el.dataset.type,
+                    text: el.querySelector('*')?.innerText || el.querySelector('*')?.placeholder || ''
+                };
+            });
+            updateList();
+        }
+
+        function updateList() {
+            elementList.innerHTML = '';
+            selectedElements.forEach((el, i) => {
+                const item = document.createElement('div');
+                item.className = 'element-item';
+                item.dataset.id = el.id;
+                
+                const icon = document.createElement('div');
+                icon.className = 'element-icon';
+                icon.innerHTML = getIconForType(el.type);
+                
+                const info = document.createElement('div');
+                info.className = 'element-info';
+                info.innerHTML = `
+                    <h4>${el.type} #${i+1}</h4>
+                    <p>${el.text.substring(0, 20)}${el.text.length > 20 ? '...' : ''}</p>
+                `;
+                
+                item.appendChild(icon);
+                item.appendChild(info);
+                
+                item.addEventListener('click', () => {
+                    const el = document.getElementById(item.dataset.id);
+                    if (el) selectElement(el);
+                });
+                
+                elementList.appendChild(item);
+            });
+        }
+
+        function getIconForType(type) {
+            switch(type) {
+                case 'Text': return '<i class="fas fa-font"></i>';
+                case 'Button': return '<i class="fas fa-square"></i>';
+                case 'Input': return '<i class="fas fa-edit"></i>';
+                case 'Image': return '<i class="fas fa-image"></i>';
+                case 'Checkbox': return '<i class="fas fa-check-square"></i>';
+                case 'Radio': return '<i class="fas fa-dot-circle"></i>';
+                case 'Dropdown': return '<i class="fas fa-caret-square-down"></i>';
+                case 'Textarea': return '<i class="fas fa-align-left"></i>';
+                default: return '<i class="fas fa-question"></i>';
+            }
+        }
+
+        function generateHTML() {
+            const clone = canvas.cloneNode(true);
+            clone.querySelectorAll('.element-actions').forEach(actions => actions.remove());
+            
+            // Add container div with some basic styling
+            const container = document.createElement('div');
+            container.style.maxWidth = '800px';
+            container.style.margin = '0 auto';
+            container.style.padding = '20px';
+            container.style.fontFamily = "'Poppins', sans-serif";
+            
+            // Move all elements to the container
+            while (clone.firstChild) {
+                container.appendChild(clone.firstChild);
+            }
+            
+            clone.appendChild(container);
+            
+            const prettyHTML = container.outerHTML;
+            document.getElementById("htmlCode").textContent = prettyHTML;
+            document.getElementById("popup").style.display = "block";
+        }
+
+        function copyCode() {
+            const code = document.getElementById("htmlCode").textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Code copied to clipboard!');
+            });
+        }
+
+        function closePopup() {
+            document.getElementById("popup").style.display = "none";
+        }
+
+        function clearCanvas() {
+            if (confirm('Are you sure you want to clear the canvas?')) {
+                canvas.innerHTML = '';
+                refreshSelectedElements();
+                styleEditor.style.display = 'none';
+            }
+        }
+
+        function rgbToHex(rgb) {
+            if (rgb.startsWith('#')) return rgb;
+            
+            const result = rgb.match(/\d+/g);
+            if (!result || result.length < 3) return '#000000';
+            
+            return `#${parseInt(result[0]).toString(16).padStart(2, '0')}${parseInt(result[1]).toString(16).padStart(2, '0')}${parseInt(result[2]).toString(16).padStart(2, '0')}`;
+        }
+
+        // Initialize with some sample elements
+        window.onload = () => {
+            ['Text', 'Button', 'Input'].forEach(type => addToCanvas(type));
+        };
+    </script>
+    </div>
+</body>
+
+</html>
